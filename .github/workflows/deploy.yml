@@ -10,6 +10,9 @@ on:
       - ".github/workflows/deploy.yml"
       - "pyproject.toml"
       - "uv.lock"
+      - ".nojekyll"
+      - "wheels/**"
+      - "stata/**"
   workflow_dispatch:
 
 permissions:
@@ -46,6 +49,12 @@ jobs:
 
       - name: Build site
         run: uv run mkdocs build -f .build/site-src/mkdocs.yml -d "${GITHUB_WORKSPACE}/site"
+
+      - name: Copy package indices into built site
+        run: |
+          if [ -f .nojekyll ]; then cp .nojekyll "${GITHUB_WORKSPACE}/site/.nojekyll"; fi
+          if [ -d wheels ]; then cp -R wheels "${GITHUB_WORKSPACE}/site/wheels"; fi
+          if [ -d stata ]; then cp -R stata "${GITHUB_WORKSPACE}/site/stata"; fi
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
