@@ -1,0 +1,33 @@
+v 3
+d Spatial SPUR for Stata
+d SCPC inference, SPUR diagnostics, transformations, and half-life confidence sets.
+d Version: 0.7.0
+d Distribution-Date: 20261209
+d Requires: Stata version 16
+d Author: Paul David Boll, Daniel Goettlich, Sascha O. Becker, and Hans-Joachim Voth
+d Support: https://github.com/spatial-spur/spatial-rust
+f _spatial_spur.ado
+f scpc.ado
+f spur.ado
+f spurhalflife.ado
+f spurtest.ado
+f spurtransform.ado
+f svpscale.ado
+f svptest.ado
+f scpc.sthlp
+f spur.sthlp
+f spurhalflife.sthlp
+f spurtest.sthlp
+f spurtransform.sthlp
+f svpscale.sthlp
+f svptest.sthlp
+F spatial_spur_LICENSE.txt
+F spatial_spur_THIRD_PARTY_NOTICES.txt
+F spatial_spur_SPI-NOTICE.txt
+G MACARM64 spatial_spur_macos_arm64.plugin spatial_spur.plugin
+G OSX.ARM64 spatial_spur_macos_arm64.plugin spatial_spur.plugin
+G MACINTEL64 spatial_spur_macos_x86_64.plugin spatial_spur.plugin
+G OSX.X8664 spatial_spur_macos_x86_64.plugin spatial_spur.plugin
+G WIN64 spatial_spur_windows_x86_64.plugin spatial_spur.plugin
+G LINUX64 spatial_spur_linux_x86_64.plugin spatial_spur.plugin
+h spatial_spur.plugin
