@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.7.0  01dec2026}{...}
+{* *! version 0.9.0  14dec2026}{...}
 {viewerjumpto "Syntax" "svpscale##syntax"}{...}
 {viewerjumpto "Description" "svpscale##description"}{...}
 {viewerjumpto "Options" "svpscale##options"}{...}
@@ -54,7 +54,7 @@
 {title:Description}
 
 {pstd}
-{cmd:svpscale} implements the nearly median-unbiased spatial coefficient variation scale estimator of {help svpscale##mw2025:Müller and Watson (2025, Section 4.3)} using the prior-free minimax estimation framework of {help svpscale##mwang2019:Müller and Wang (2019)}. For a postestimation {cmd:regress}, one-way {cmd:areg}, or {cmd:ivregress 2sls} fit, it estimates {cmd:kappa_unit}, {cmd:kappa_phys}, and {cmd:sigma_delta_beta} (the implied standard deviation of coefficient changes over {opt refdist}).
+{cmd:svpscale} implements the nearly median-unbiased spatial coefficient variation scale estimator of {help svpscale##mw2025:Müller and Watson (2025, Section 4.3)} using the prior-free minimax estimation framework of {help svpscale##mwang2019:Müller and Wang (2019)}. For an unweighted {cmd:regress}, one-way {cmd:areg}, {cmd:ivregress 2sls}, or {help spatial_fit} model, it estimates {cmd:kappa_unit}, {cmd:kappa_phys}, and {cmd:sigma_delta_beta} (the implied standard deviation of coefficient changes over {opt refdist}).
 
 {pstd}
 Because the 100 Lagrange multipliers depend only on the spatial geometry and {opt q}/{opt avc}, you can save {cmd:r(multipliers)} and pass it to subsequent {cmd:svpscale} calls via {opt multipliers()} on the same spatial layout without re-running Monte Carlo optimization.

@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.8.0  11dec2026}{...}
+{* *! version 0.9.0  14dec2026}{...}
 {viewerjumpto "Syntax" "spurhalflife##syntax"}{...}
 {viewerjumpto "Description" "spurhalflife##description"}{...}
 {viewerjumpto "Options" "spurhalflife##options"}{...}
@@ -78,7 +78,7 @@ By default, endpoints are expressed in coordinate units (or meters with {opt lat
 {synopt:{cmd:r(distance_units)}}{cmd:meters} or {cmd:input_units}{p_end}
 {synopt:{cmd:r(normalization)}}{cmd:sample diameter} (confidence-set mode){p_end}
 {synopt:{cmd:r(spatial_cluster)}}spatial site identifier variable name when {opt cluster()} is specified{p_end}
-{synopt:{cmd:r(backend)}, {cmd:r(specification)}, {cmd:r(profile_id)}, {cmd:r(rng_id)}, {cmd:r(provider)}}Rust runtime and 0.8.0 metadata{p_end}
+{synopt:{cmd:r(backend)}, {cmd:r(specification)}, {cmd:r(profile_id)}, {cmd:r(rng_id)}, {cmd:r(provider)}}Rust runtime and 0.9.0 metadata{p_end}
 
 {p2col 5 22 26 2: Matrices}{p_end}
 {synopt:{cmd:r(components)}}{it:n_components} x 2 matrix of component bounds ({cmd:lower upper}) when non-empty{p_end}

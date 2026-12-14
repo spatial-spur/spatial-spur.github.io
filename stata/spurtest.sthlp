@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.8.0  11dec2026}{...}
+{* *! version 0.9.0  14dec2026}{...}
 {viewerjumpto "Syntax" "spurtest##syntax"}{...}
 {viewerjumpto "Description" "spurtest##description"}{...}
 {viewerjumpto "Options" "spurtest##options"}{...}
@@ -85,7 +85,7 @@ Levels diagnostics ({cmd:i0}, {cmd:i1}) take a single numeric variable; residual
 {synopt:{cmd:r(coordinate_units)}}{cmd:meters} or {cmd:coordinate units}{p_end}
 {synopt:{cmd:r(spatial_cluster)}}spatial site identifier variable name when {opt cluster()} is specified{p_end}
 {synopt:{cmd:r(calibration_status)}, {cmd:r(tuning_status)}}calibration and tuning status labels{p_end}
-{synopt:{cmd:r(backend)}, {cmd:r(specification)}, {cmd:r(profile_id)}, {cmd:r(rng_id)}, {cmd:r(provider)}}Rust runtime and 0.8.0 metadata{p_end}
+{synopt:{cmd:r(backend)}, {cmd:r(specification)}, {cmd:r(profile_id)}, {cmd:r(rng_id)}, {cmd:r(provider)}}Rust runtime and 0.9.0 metadata{p_end}
 
 {p2col 5 24 28 2: Matrices}{p_end}
 {synopt:{cmd:r(cv)}}3x1 matrix of critical values at the 1%, 5%, and 10% levels{p_end}

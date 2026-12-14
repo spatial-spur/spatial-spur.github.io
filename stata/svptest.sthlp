@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.7.0  01dec2026}{...}
+{* *! version 0.9.0  14dec2026}{...}
 {viewerjumpto "Syntax" "svptest##syntax"}{...}
 {viewerjumpto "Description" "svptest##description"}{...}
 {viewerjumpto "Options" "svptest##options"}{...}
@@ -54,7 +54,7 @@
 {cmd:svptest} implements the spatial coefficient stability test of {help svptest##mw2025:Müller and Watson (2025)} as a postestimation command. It tests whether regression slope coefficients vary persistently across space by projecting observation scores onto low-frequency Lévy--Brownian motion eigenvectors and calibrating critical values and p-values analytically via Imhof (1961) over the spatial correlation decay mesh.
 
 {pstd}
-{cmd:svptest} supports unweighted {cmd:regress}, one-way {cmd:areg}, and ordinary {cmd:ivregress 2sls}, reads coordinates from {cmd:s_1}, {cmd:s_2}, ..., and leaves the caller's {cmd:e()} estimation results completely unchanged.
+{cmd:svptest} supports unweighted {cmd:regress}, one-way {cmd:areg}, ordinary {cmd:ivregress 2sls}, and unweighted {help spatial_fit} models. It reads coordinates from {cmd:s_1}, {cmd:s_2}, ..., and leaves the caller's {cmd:e()} estimation results completely unchanged.
 
 
 {marker options}{...}

@@ -28,9 +28,9 @@ program _spatial_spur, rclass
                 exit 199
             }
         }
-        capture plugin call _spatial_spur_plugin, require_spec 0.8.0
+        capture plugin call _spatial_spur_plugin, require_spec 0.9.0
         if _rc {
-            di as error "The installed spatial_spur.plugin does not match specification 0.8.0"
+            di as error "The installed spatial_spur.plugin does not match specification 0.9.0"
             exit 199
         }
         quietly plugin call _spatial_spur_plugin, result_metadata
@@ -168,47 +168,94 @@ program _spatial_spur, rclass
         exit
     }
 
+    if "`operation'" == "model" {
+        syntax , CMDNAME(string) [UNCond]
+        local estimator "`e(cmd)'"
+        if "`estimator'" == "spatial_fit" {
+            local estimator = cond("`e(instd)'" == "", "regress", "ivregress")
+        }
+        if !inlist("`estimator'", "regress", "areg", "ivregress") {
+            di as error "`cmdname' supports regress, areg, ivregress 2sls, and spatial_fit"
+            exit 198
+        }
+        if `"`e(prefix)'"' != "" | `"`e(offset)'"' != "" | `"`e(offset1)'"' != "" {
+            di as error "`cmdname' does not support prefixes or offsets"
+            exit 198
+        }
+        if "`e(wtype)'" != "" & ("`cmdname'" != "scpc" | "`estimator'" != "regress" | ///
+                !inlist("`e(wtype)'", "aweight", "pweight")) {
+            di as error "Only scpc after plain regression accepts analytic or probability weights"
+            exit 198
+        }
+        if "`estimator'" == "ivregress" & ("`e(absvar)'" != "" | "`e(estimator)'" != "2sls") {
+            di as error "`cmdname' requires ordinary 2SLS without absorb()"
+            exit 198
+        }
+        if "`estimator'" == "areg" {
+            local fe "`e(absvar)'"
+            capture confirm variable `fe', exact
+            if _rc | `: word count `fe'' != 1 {
+                di as error "`cmdname' supports areg with one plain categorical absorb() variable"
+                exit 198
+            }
+            if "`cmdname'" == "scpc" & "`uncond'" == "" {
+                di as error "SCPC after areg requires unconditional inference"
+                exit 198
+            }
+        }
+        return local estimator "`estimator'"
+        return local fe "`fe'"
+        return scalar has_weights = "`e(wtype)'" != ""
+        exit
+    }
+
+    if "`operation'" == "residuals" {
+        syntax , SAMPLE(varname) [POST(varname numeric) GENerate(name) WEights(varname numeric)]
+        if "`post'" != "" {
+            local generate `post'
+        }
+        else if "`e(cmd)'" == "spatial_fit" {
+            confirm numeric variable `e(spatial_residuals)', exact
+            quietly gen double `generate' = `e(spatial_residuals)' if `sample'
+            return local y_scale_arg "0"
+        }
+        else {
+            quietly predict double `generate' if `sample', residuals
+            quietly fvrevar `e(depvar)' if `sample'
+            quietly summarize `r(varlist)' if `sample', meanonly
+            local y_scale = cond(missing(r(min)) | missing(r(max)), 0, max(abs(r(min)), abs(r(max))))
+            return local y_scale_arg = trim(string(`y_scale', "%21.16g"))
+        }
+        tempvar sq
+        quietly gen double `sq' = `generate'^2 if `sample'
+        if "`weights'" != "" {
+            quietly summarize `weights' if `sample', meanonly
+            if r(min) <= 0 {
+                di as error "SCPC regression weights must be finite and strictly positive"
+                exit 198
+            }
+            quietly replace `sq' = `sq' * (`weights' / r(mean)) if `sample'
+        }
+        quietly summarize `sq', meanonly
+        if "`post'" != "" {
+            return scalar rss = r(sum)
+            return scalar n = r(N)
+        }
+        else if r(N) != e(N) | abs(r(sum) - e(rss)) > 1e-9 * max(abs(r(sum)), abs(e(rss))) {
+            di as error "The current observations no longer reproduce the fitted regression residuals"
+            exit 198
+        }
+        exit
+    }
+
     if "`operation'" == "svp_invoke" {
         syntax , CMDNAME(string) SUBCMD(string) K(integer) ///
             PREFIX(string) SUFFIX(string) OUTPUTS(string) ///
             [LATlong EXACT APPROX METHOD(string) CLuster(varname)]
 
-        local estimator "`e(cmd)'"
-        if !inlist("`estimator'", "regress", "areg", "ivregress") {
-            di as error "`cmdname' supports unweighted regress, one-way areg, and ivregress 2sls"
-            exit 198
-        }
-        if "`e(wtype)'" != "" {
-            di as error "`cmdname' requires an unweighted fit"
-            exit 198
-        }
-        if `"`e(offset)'"' != "" | `"`e(offset1)'"' != "" {
-            di as error "`cmdname' does not support regression offsets"
-            exit 198
-        }
-        if "`estimator'" == "ivregress" {
-            if "`e(absvar)'" != "" {
-                di as error "`cmdname' does not support ivregress with absorb()"
-                exit 198
-            }
-            if "`e(estimator)'" != "2sls" {
-                di as error "`cmdname' supports ordinary ivregress 2sls"
-                exit 198
-            }
-        }
-        if "`estimator'" == "areg" {
-            local fe "`e(absvar)'"
-            local count : word count `fe'
-            if `count' != 1 {
-                di as error "`cmdname' supports areg with one plain categorical absorb() variable"
-                exit 198
-            }
-            capture confirm variable `fe', exact
-            if _rc {
-                di as error "`cmdname' supports areg with one plain categorical absorb() variable"
-                exit 198
-            }
-        }
+        _spatial_spur model, cmdname(`cmdname')
+        local estimator "`r(estimator)'"
+        local fe "`r(fe)'"
 
         local method = lower(trim(`"`method'"'))
         if ("`exact'" != "" & "`approx'" != "") | ///
@@ -225,7 +272,7 @@ program _spatial_spur, rclass
             exit 198
         }
 
-        tempvar esample residual squared_residual
+        tempvar esample residual
         quietly gen byte `esample' = e(sample)
         _spatial_spur coords, sample(`esample') `latlong' minobs(3)
         local coords `r(coords)'
@@ -253,13 +300,8 @@ program _spatial_spur, rclass
         }
         if "`method'" == "auto" local method = cond(`n_sites' >= 4500, "nystrom", "exact")
 
-        quietly predict double `residual' if `esample', residuals
-        quietly gen double `squared_residual' = `residual'^2 if `esample'
-        quietly summarize `squared_residual', meanonly
-        if r(N) != e(N) | reldif(r(sum), e(rss)) > 1e-9 {
-            di as error "The current observations no longer reproduce the fitted regression residuals"
-            exit 198
-        }
+        _spatial_spur residuals, sample(`esample') generate(`residual')
+        local y_scale_arg "`r(y_scale_arg)'"
 
         tempname estimates omitted subset
         matrix `estimates' = e(b)
@@ -352,11 +394,7 @@ program _spatial_spur, rclass
         local nz : word count `excluded'
         local ll = "`latlong'" != ""
         local cl = "`groups'" != ""
-        quietly fvrevar `e(depvar)' if `esample'
-        local depvar_mat `r(varlist)'
-        quietly summarize `depvar_mat' if `esample', meanonly
-        local y_scale = cond(missing(r(min)) | missing(r(max)), 0, max(abs(r(min)), abs(r(max))))
-        local y_scale_arg = trim(string(`y_scale', "%21.16g"))
+
         tokenize `"`outputs'"'
         local out_table "`1'"
         local out_meta "`2'"

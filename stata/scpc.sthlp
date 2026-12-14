@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.8.0  11dec2026}{...}
+{* *! version 0.9.0  14dec2026}{...}
 {viewerjumpto "Syntax" "scpc##syntax"}{...}
 {viewerjumpto "Description" "scpc##description"}{...}
 {viewerjumpto "Options" "scpc##options"}{...}
@@ -55,7 +55,8 @@
 
 {pstd}
 {cmd:scpc} is a postestimation command implementing the Spatial Correlation Principal Components (SCPC) method of {help scpc##mw2022:Müller and Watson (2022)} and {help scpc##mw2023:Müller and Watson (2023)}.
-It takes the immediately preceding {cmd:regress} (unweighted or weighted with {cmd:aweight}/{cmd:pweight}), unweighted one-way {cmd:areg} (with {cmd:uncond}), or unweighted ordinary {cmd:ivregress 2sls} fit in memory, reads spatial coordinates from consecutive numeric variables {cmd:s_1}, {cmd:s_2}, ..., and reports SCPC standard errors, t-statistics, p-values, and confidence intervals while preserving the caller's regression results in {cmd:e(b)}, {cmd:e(V)}, and {cmd:e(sample)}.
+Use it after {cmd:regress} (unweighted or with {cmd:aweight}/{cmd:pweight}), unweighted one-way {cmd:areg} (with {cmd:uncond}), unweighted ordinary {cmd:ivregress 2sls}, or {help spatial_fit}.
+It reads coordinates from consecutive numeric variables {cmd:s_1}, {cmd:s_2}, ..., and reports SCPC standard errors, t-statistics, p-values, and confidence intervals while preserving {cmd:e(b)}, {cmd:e(sample)}, and any {cmd:e(V)}.
 
 {pstd}
 {bf:Conditional 2SLS qualification:} For {cmd:ivregress 2sls}, valid t-test and confidence interval coverage relies on strong first-stage identification. Under weak instruments, use Anderson-Rubin inference on reduced-form projections. Under endogeneity, the finite-sample conditional Gaussian argument is heuristic, although SCPC takes the maximum over unconditional and conditional critical values.
@@ -150,8 +151,8 @@ It takes the immediately preceding {cmd:regress} (unweighted or weighted with {c
 {synopt:{cmd:e(weight_benchmark)}}{cmd:both}, {cmd:raw}, or {cmd:precision} for {cmd:conditional_wls}; empty otherwise{p_end}
 {synopt:{cmd:e(method)}}{cmd:exact} or {cmd:nystrom}{p_end}
 {synopt:{cmd:e(backend)}}{cmd:rust}{p_end}
-{synopt:{cmd:e(specification)}}native specification version ({cmd:0.8.0}){p_end}
-{synopt:{cmd:e(profile_id)}, {cmd:e(rng_id)}}0.8.0 numerical profile and RNG identifier{p_end}
+{synopt:{cmd:e(specification)}}native specification version ({cmd:0.9.0}){p_end}
+{synopt:{cmd:e(profile_id)}, {cmd:e(rng_id)}}0.9.0 numerical profile and RNG identifier{p_end}
 {synopt:{cmd:e(provider)}}linear algebra provider reported by the Rust core{p_end}
 {synopt:{cmd:e(calibration_status)}}decay calibration status label{p_end}
 {synopt:{cmd:e(calibration_criterion)}}stopping criterion of the decay solver{p_end}

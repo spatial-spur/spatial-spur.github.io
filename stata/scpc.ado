@@ -13,24 +13,10 @@ program scpc, eclass sortpreserve
         exit
     }
 
-    local estimator "`e(cmd)'"
-    if !inlist("`estimator'", "regress", "areg", "ivregress") {
-        di as error "SCPC supports regress, unweighted one-way areg, and unweighted ivregress 2sls"
-        exit 198
-    }
-    if `"`e(prefix)'"' != "" {
-        di as error "SCPC does not support prefix commands such as `e(prefix)':"
-        exit 198
-    }
-    local wtype "`e(wtype)'"
-    local has_weights = 0
-    if "`wtype'" != "" {
-        if "`estimator'" != "regress" | !inlist("`wtype'", "aweight", "pweight") {
-            di as error "SCPC supports weighted fits only for regress with aweight or pweight"
-            exit 198
-        }
-        local has_weights = 1
-    }
+    _spatial_spur model, cmdname(scpc) `uncond'
+    local estimator "`r(estimator)'"
+    local fe "`r(fe)'"
+    local has_weights = r(has_weights)
     local wbench = lower(trim(`"`wbenchmark'"'))
     if `has_weights' & "`uncond'" == "" {
         if "`wbench'" == "" local wbench "both"
@@ -46,37 +32,7 @@ program scpc, eclass sortpreserve
         }
         local wbench "both"
     }
-    if `"`e(offset)'"' != "" | `"`e(offset1)'"' != "" {
-        di as error "SCPC does not support regression offsets"
-        exit 198
-    }
-    if "`estimator'" == "ivregress" {
-        if "`e(absvar)'" != "" {
-            di as error "SCPC does not support ivregress with absorb()"
-            exit 198
-        }
-        if "`e(estimator)'" != "2sls" {
-            di as error "SCPC supports ordinary ivregress 2sls"
-            exit 198
-        }
-    }
-    if "`estimator'" == "areg" {
-        local fe "`e(absvar)'"
-        local count : word count `fe'
-        if `count' != 1 {
-            di as error "SCPC supports areg with one plain categorical absorb() variable"
-            exit 198
-        }
-        capture confirm variable `fe', exact
-        if _rc {
-            di as error "SCPC supports areg with one plain categorical absorb() variable"
-            exit 198
-        }
-        if "`uncond'" == "" {
-            di as error "SCPC after areg requires unconditional inference"
-            exit 198
-        }
-    }
+
     local method = lower(trim(`"`method'"'))
     if ("`exact'" != "" & "`approx'" != "") | ///
         ("`method'" != "" & ("`exact'" != "" | "`approx'" != "")) {
@@ -150,31 +106,12 @@ program scpc, eclass sortpreserve
             exit 198
         }
         tempvar wvar
-        tempname wmean
         quietly gen double `wvar' = `wexpr' if `esample'
-        quietly count if `esample' & (missing(`wvar') | `wvar' <= 0)
-        if r(N) {
-            di as error "SCPC regression weights must be finite and strictly positive"
-            exit 198
-        }
-        quietly summarize `wvar' if `esample', meanonly
-        scalar `wmean' = r(mean)
         local wvar_arg `wvar'
+        local wopt weights(`wvar')
     }
-    quietly predict double `residual' if `esample', residuals
-    tempvar squared_residual
-    if `has_weights' {
-        quietly gen double `squared_residual' = (`wvar' / scalar(`wmean')) * `residual'^2 if `esample'
-    }
-    else {
-        quietly gen double `squared_residual' = `residual'^2 if `esample'
-    }
-    quietly summarize `squared_residual', meanonly
-    if r(N) != e(N) | reldif(r(sum), e(rss)) > 1e-9 {
-        di as error "The current observations no longer reproduce the fitted regression residuals"
-        exit 198
-    }
-
+    _spatial_spur residuals, sample(`esample') generate(`residual') `wopt'
+    local y_scale_arg "`r(y_scale_arg)'"
 
     tempname estimates omitted subset
     matrix `estimates' = e(b)
@@ -272,11 +209,7 @@ program scpc, eclass sortpreserve
     local seed_arg = trim(string(`seed',"%15.0f"))
     local avc_arg = trim(string(`avc',"%21.16g"))
     local tolerance_arg = trim(string(`tolerance',"%21.16g"))
-    quietly fvrevar `e(depvar)' if `esample'
-    local depvar_mat `r(varlist)'
-    quietly summarize `depvar_mat' if `esample', meanonly
-    local y_scale = cond(missing(r(min)) | missing(r(max)), 0, max(abs(r(min)), abs(r(max))))
-    local y_scale_arg = trim(string(`y_scale', "%21.16g"))
+
     tempname table cuts crit meta w site_rows cal_bracket
     matrix `table' = J(`report',6,.)
     matrix `crit' = J(`report',1,.)
