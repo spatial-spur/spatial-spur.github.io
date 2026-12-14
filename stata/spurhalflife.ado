@@ -2,7 +2,8 @@
 program spurhalflife, rclass sortpreserve
     version 16.0
     syntax varname(numeric) [if] [in], [Q(integer 15) NRep(integer 100000) SEED(real 42) ///
-        LEVEL(real 95) H0(string) LATlong NORMdist BACKend(string) NThreads(integer -1) DRAWfile(string)]
+        LEVEL(real 95) H0(string) LATlong NORMdist CLuster(varname) BACKend(string) ///
+        NThreads(integer -1) DRAWfile(string)]
     if `level' <= 0 | `level' >= 100 | `q' < 2 | `q' > 100 | `nrep' < 1 {
         di as error "Half-life requires 2 <= q <= 100, positive nrep(), and 0 < level < 100"
         exit 198
@@ -19,8 +20,24 @@ program spurhalflife, rclass sortpreserve
     local coords `r(coords)'
     local d = r(d)
     local n = r(n)
-    if `q' >= `n' {
-        di as error "q() must be smaller than the sample"
+    local groups
+    local n_sites = `n'
+    local has_cluster = 0
+    if "`cluster'" != "" {
+        tempvar group_id
+        quietly count if `touse' & missing(`cluster')
+        if r(N) {
+            di as error "Cluster labels must be present for all observations"
+            exit 198
+        }
+        quietly egen long `group_id' = group(`cluster') if `touse'
+        quietly summarize `group_id', meanonly
+        local n_sites = r(max)
+        local groups `group_id'
+        local has_cluster = 1
+    }
+    if `q' >= `n_sites' {
+        di as error "q() must be smaller than the number of spatial sites"
         exit 198
     }
     local use_file = cond(`"`drawfile'"' == "", "_", `"`drawfile'"')
@@ -31,8 +48,8 @@ program spurhalflife, rclass sortpreserve
     if `"`h0'"' != "" {
         tempname pt_out
         matrix `pt_out' = J(1,9,.)
-        _spatial_spur invoke, vars("`coords' `varlist'") sample(`touse') ///
-            command(`"spur_halflife_point `d' `ll' `q' `nrep' `seed_arg' `normal' "`h0'" `level' "`nthreads'" "`use_file'" `pt_out'"')
+        _spatial_spur invoke, vars("`coords' `groups' `varlist'") sample(`touse') ///
+            command(`"spur_halflife_point `d' `ll' `q' `nrep' `seed_arg' `normal' "`h0'" `level' "`nthreads'" "`use_file'" `pt_out' `has_cluster'"')
         local native_hl_bypass "`r(hl_bypass)'"
         local units = cond(`"`r(dist_units)'"' != "", `"`r(dist_units)'"', cond(`ll', "meters", "input_units"))
         local h0_show = cond(`normal', `pt_out'[1,1], `pt_out'[1,2])
@@ -44,11 +61,14 @@ program spurhalflife, rclass sortpreserve
             local ++col
             return scalar `key' = `pt_out'[1,`col']
         }
+        return scalar n_obs = `n'
+        return scalar n_sites = `n_sites'
         return scalar level = `level'
         return scalar normdist = `normal'
         return scalar q = `q'
         return scalar nrep = `nrep'
         if `"`drawfile'"' == "" return scalar seed = `seed'
+        if "`cluster'" != "" return local spatial_cluster "`cluster'"
         return local bypass_reason "`native_hl_bypass'"
         return local distance_units "`units'"
         _return restore `metadata'
@@ -61,8 +81,8 @@ program spurhalflife, rclass sortpreserve
     matrix `info' = J(1,3,.)
     matrix `components' = J(65,4,.)
     matrix `ep_info' = J(1,9,.)
-    _spatial_spur invoke, vars("`coords' `varlist'") sample(`touse') ///
-        command(`"spur_halflife `d' `ll' `q' `nrep' `seed_arg' `level' "`nthreads'" "`use_file'" `lower' `upper' `diameter' `info' `components' `count' `ep_info' `normal' "`tracefile'" "`bracketfile'""')
+    _spatial_spur invoke, vars("`coords' `groups' `varlist'") sample(`touse') ///
+        command(`"spur_halflife `d' `ll' `q' `nrep' `seed_arg' `level' "`nthreads'" "`use_file'" `lower' `upper' `diameter' `info' `components' `count' `ep_info' `normal' "`tracefile'" "`bracketfile'" `has_cluster'"')
     local native_hl_status "`r(hl_status)'"
     local units = cond(`"`r(dist_units)'"' != "", `"`r(dist_units)'"', cond(`ll', "meters", "input_units"))
     local count_value = scalar(`count')
@@ -110,12 +130,13 @@ program spurhalflife, rclass sortpreserve
         return scalar `key' = `ep_info'[1,`col']
     }
     return scalar n_obs = `n'
-    return scalar n_sites = `n'
+    return scalar n_sites = `n_sites'
     return scalar q = `q'
     return scalar nrep = `nrep'
     return scalar level = `level'
     return scalar normdist = `normal'
     if `"`drawfile'"' == "" return scalar seed = `seed'
+    if "`cluster'" != "" return local spatial_cluster "`cluster'"
     return local status "`native_hl_status'"
     return local distance_units "`units'"
     return local normalization "sample diameter"

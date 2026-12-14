@@ -3,7 +3,8 @@ program spurtest, rclass sortpreserve
     version 16.0
     gettoken test 0 : 0, parse(" ,")
     syntax varlist(numeric) [if] [in], [Q(integer 15) NRep(integer 100000) NRep_tune(integer -1) ///
-        SEED(real 42) LATlong BACKend(string) NThreads(integer -1) DRAWfile(string) TUNEfile(string)]
+        SEED(real 42) LATlong CLuster(varname) BACKend(string) NThreads(integer -1) ///
+        DRAWfile(string) TUNEfile(string)]
     if !inlist("`test'", "i0", "i1", "i0resid", "i1resid") {
         di as error "Choose i0, i1, i0resid, or i1resid"
         exit 198
@@ -31,8 +32,24 @@ program spurtest, rclass sortpreserve
     local coords `r(coords)'
     local d = r(d)
     local n = r(n)
-    if `q' < 2 | `q' >= `n' | `nrep' < 1 {
-        di as error "q() must be at least two and smaller than the sample; nrep() must be positive"
+    local groups
+    local n_sites = `n'
+    local has_cluster = 0
+    if "`cluster'" != "" {
+        tempvar group_id
+        quietly count if `touse' & missing(`cluster')
+        if r(N) {
+            di as error "Cluster labels must be present for all observations"
+            exit 198
+        }
+        quietly egen long `group_id' = group(`cluster') if `touse'
+        quietly summarize `group_id', meanonly
+        local n_sites = r(max)
+        local groups `group_id'
+        local has_cluster = 1
+    }
+    if `q' < 2 | `q' >= `n_sites' | `nrep' < 1 {
+        di as error "q() must be at least two and smaller than the spatial sites; nrep() must be positive"
         exit 198
     }
     local use_file = cond(`"`drawfile'"' == "", "_", `"`drawfile'"')
@@ -44,8 +61,8 @@ program spurtest, rclass sortpreserve
     tempfile meshfile tunefile
     matrix `critical' = J(3,1,.)
     matrix `info' = J(1,9,.)
-    _spatial_spur invoke, vars("`coords' `y' `x'") sample(`touse') ///
-        command(`"`native' `d' `p' `residual' `ll' `q' `nrep' "`nrep_tune'" `seed_arg' "`nthreads'" "`use_file'" "`use_tune'" `critical' `statistic' `pvalue' `alternative' `info' "`meshfile'" "`tunefile'""')
+    _spatial_spur invoke, vars("`coords' `groups' `y' `x'") sample(`touse') ///
+        command(`"`native' `d' `p' `residual' `ll' `q' `nrep' "`nrep_tune'" `seed_arg' "`nthreads'" "`use_file'" "`use_tune'" `critical' `statistic' `pvalue' `alternative' `info' "`meshfile'" "`tunefile'" `has_cluster'"')
     local native_cal_status "`r(cal_status)'"
     local native_tune_status "`r(tune_status)'"
     di as text "SPUR `test' statistic " as result %8.4f scalar(`statistic') ///
@@ -73,11 +90,12 @@ program spurtest, rclass sortpreserve
         return scalar `key' = `info'[1,`=substr("`col'", 2, .)']
     }
     return scalar n_obs = `n'
-    return scalar n_sites = `n'
+    return scalar n_sites = `n_sites'
     return scalar q = `q'
     return scalar nrep = `nrep'
     return scalar tuning_draws = cond(`nrep_tune' > 0, `nrep_tune', cond(`"`drawfile'"' != "" & `"`tunefile'"' == "", `nrep', 100000))
     if `"`drawfile'"' == "" return scalar seed = `seed'
+    if "`cluster'" != "" return local spatial_cluster "`cluster'"
     return local test "`test'"
     return local normalization "sample diameter"
     return local statistic_normalization "unit_trace"

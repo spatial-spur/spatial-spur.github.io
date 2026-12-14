@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.6.0  24nov2026}{...}
+{* *! version 0.8.0  11dec2026}{...}
 {viewerjumpto "Syntax" "spur##syntax"}{...}
 {viewerjumpto "Description" "spur##description"}{...}
 {viewerjumpto "Options" "spur##options"}{...}
@@ -82,7 +82,7 @@ Note that LBM-GLS transformed variables are weighted-centered rather than untran
 
 {p2col 5 28 32 2: Macros}{p_end}
 {synopt:{cmd:r(outputs)}}names of generated LBM-GLS variables{p_end}
-{synopt:{cmd:r(backend)}, {cmd:r(specification)}, {cmd:r(profile_id)}, {cmd:r(rng_id)}, {cmd:r(provider)}}Rust backend and 0.6.0 metadata{p_end}
+{synopt:{cmd:r(backend)}, {cmd:r(specification)}, {cmd:r(profile_id)}, {cmd:r(rng_id)}, {cmd:r(provider)}}Rust backend and 0.8.0 metadata{p_end}
 
 {p2col 5 28 32 2: Matrices}{p_end}
 {synopt:{cmd:r(diagnostics)}}4x3 matrix ({cmd:statistic p ha_param}) for {cmd:i0 i1 i0resid i1resid}{p_end}

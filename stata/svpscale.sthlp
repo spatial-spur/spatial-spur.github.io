@@ -77,10 +77,10 @@ Because the 100 Lagrange multipliers depend only on the spatial geometry and {op
 {title:Examples}
 
 {phang2}{cmd:. regress y x}{p_end}
-{phang2}{cmd:. svpscale, latlong q(6) nrep(5000)}{p_end}
+{phang2}{cmd:. svpscale, latlong}{p_end}
 {phang2}{cmd:. matrix M = r(multipliers)}{p_end}
 {phang2}{cmd:. regress y2 x}{p_end}
-{phang2}{cmd:. svpscale, latlong q(6) multipliers(M)}{p_end}
+{phang2}{cmd:. svpscale, latlong multipliers(M)}{p_end}
 
 
 {marker results}{...}

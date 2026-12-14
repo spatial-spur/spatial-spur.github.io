@@ -1,7 +1,7 @@
 *! Spatial correlation-robust inference
 program scpc, eclass sortpreserve
     version 16.0
-    syntax , [CVS K(integer -1) AVC(real .03) LATlong UNCond EXACT APPROX METHOD(string) ///
+    syntax , [CVS K(integer -1) AVC(real .03) LATlong UNCond WBEnchmark(string) EXACT APPROX METHOD(string) ///
         SEED(real 1) LANDmarks(integer 1000) SAMples(integer 20) TOLerance(real .001) ///
         CLuster(varname) BACKend(string) NThreads(integer -1) WEIGHTS CAPabilities]
     if "`capabilities'" != "" {
@@ -15,12 +15,36 @@ program scpc, eclass sortpreserve
 
     local estimator "`e(cmd)'"
     if !inlist("`estimator'", "regress", "areg", "ivregress") {
-        di as error "SCPC supports unweighted regress, one-way areg, and ivregress 2sls"
+        di as error "SCPC supports regress, unweighted one-way areg, and unweighted ivregress 2sls"
         exit 198
     }
-    if "`e(wtype)'" != "" {
-        di as error "SCPC requires an unweighted fit"
+    if `"`e(prefix)'"' != "" {
+        di as error "SCPC does not support prefix commands such as `e(prefix)':"
         exit 198
+    }
+    local wtype "`e(wtype)'"
+    local has_weights = 0
+    if "`wtype'" != "" {
+        if "`estimator'" != "regress" | !inlist("`wtype'", "aweight", "pweight") {
+            di as error "SCPC supports weighted fits only for regress with aweight or pweight"
+            exit 198
+        }
+        local has_weights = 1
+    }
+    local wbench = lower(trim(`"`wbenchmark'"'))
+    if `has_weights' & "`uncond'" == "" {
+        if "`wbench'" == "" local wbench "both"
+        if !inlist("`wbench'", "both", "raw", "precision") {
+            di as error "wbenchmark() must be both, raw, or precision"
+            exit 198
+        }
+    }
+    else {
+        if `"`wbenchmark'"' != "" {
+            di as error "wbenchmark() is only supported for conditional WLS SCPC"
+            exit 198
+        }
+        local wbench "both"
     }
     if `"`e(offset)'"' != "" | `"`e(offset1)'"' != "" {
         di as error "SCPC does not support regression offsets"
@@ -112,9 +136,39 @@ program scpc, eclass sortpreserve
         local groups `group_id'
     }
     if "`method'" == "auto" local method = cond(`n_sites' >= 4500, "nystrom", "exact")
+    local wvar_arg
+    if `has_weights' {
+        local wexpr = strtrim(substr(`"`e(wexp)'"', 2, .))
+        capture confirm name `wexpr'
+        if _rc | wordcount(`"`wexpr'"') != 1 {
+            di as error "scpc requires a single numeric weight variable; generate a stable weight variable before fitting regress"
+            exit 198
+        }
+        capture confirm numeric variable `wexpr', exact
+        if _rc {
+            di as error "scpc requires a single numeric weight variable; generate a stable weight variable before fitting regress"
+            exit 198
+        }
+        tempvar wvar
+        tempname wmean
+        quietly gen double `wvar' = `wexpr' if `esample'
+        quietly count if `esample' & (missing(`wvar') | `wvar' <= 0)
+        if r(N) {
+            di as error "SCPC regression weights must be finite and strictly positive"
+            exit 198
+        }
+        quietly summarize `wvar' if `esample', meanonly
+        scalar `wmean' = r(mean)
+        local wvar_arg `wvar'
+    }
     quietly predict double `residual' if `esample', residuals
     tempvar squared_residual
-    quietly gen double `squared_residual' = `residual'^2 if `esample'
+    if `has_weights' {
+        quietly gen double `squared_residual' = (`wvar' / scalar(`wmean')) * `residual'^2 if `esample'
+    }
+    else {
+        quietly gen double `squared_residual' = `residual'^2 if `esample'
+    }
     quietly summarize `squared_residual', meanonly
     if r(N) != e(N) | reldif(r(sum), e(rss)) > 1e-9 {
         di as error "The current observations no longer reproduce the fitted regression residuals"
@@ -235,8 +289,8 @@ program scpc, eclass sortpreserve
     tempfile weights_data
     local weights_path _
     if "`weights'" != "" local weights_path `"`weights_data'"'
-    _spatial_spur invoke, vars("`coords' `residual' `groups' `regressors' `excluded'") sample(`esample') ///
-        command(`"fitted_scpc `d' `p' `report' `has_cons' `endog_count' `nz' `cl' `ll' `avc_arg' `un' `cv' "`nthreads'" `method' `seed_arg' `landmarks' `samples' `tolerance_arg' `subset' `table' `cuts_arg' `crit' `meta' "`weights_path'" `y_scale_arg'"')
+    _spatial_spur invoke, vars("`coords' `residual' `groups' `wvar_arg' `regressors' `excluded'") sample(`esample') ///
+        command(`"fitted_scpc `d' `p' `report' `has_cons' `endog_count' `nz' `cl' `ll' `avc_arg' `un' `cv' "`nthreads'" `method' `seed_arg' `landmarks' `samples' `tolerance_arg' `subset' `table' `cuts_arg' `crit' `meta' "`weights_path'" `y_scale_arg' `has_weights' `wbench'"')
     local native_cal_status "`r(cal_status)'"
     local native_cal_criterion "`r(cal_criterion)'"
     local native_dist_units "`r(dist_units)'"
@@ -298,8 +352,9 @@ program scpc, eclass sortpreserve
         ereturn matrix W = `w'
         ereturn matrix site_rows = `site_rows'
     }
-    local inference = cond(`un', "unconditional", cond(`endog_count', "conditional_2sls", "conditional_ols"))
-    matlist `table', title("SCPC `inference', `method'")
+    local inference = cond(`un', "unconditional", cond(`endog_count', "conditional_2sls", cond(`has_weights', "conditional_wls", "conditional_ols")))
+    local title_wb = cond("`inference'" == "conditional_wls", ", weight_benchmark=`wbench'", "")
+    matlist `table', title("SCPC `inference'`title_wb', `method'")
     local summary_n_obs = `meta'[1,6]
     local summary_n_sites = `meta'[1,7]
     local summary_q = `meta'[1,4]
@@ -350,6 +405,12 @@ program scpc, eclass sortpreserve
     }
     local units = cond(`ll', "meters", "coordinate units")
     ereturn local inference "`inference'"
+    if "`inference'" == "conditional_wls" {
+        ereturn local weight_benchmark "`wbench'"
+    }
+    else {
+        ereturn local weight_benchmark ""
+    }
     ereturn local method "`method'"
     ereturn local backend "rust"
     foreach key in specification profile_id rng_id provider {

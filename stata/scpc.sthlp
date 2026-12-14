@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.6.0  24nov2026}{...}
+{* *! version 0.8.0  11dec2026}{...}
 {viewerjumpto "Syntax" "scpc##syntax"}{...}
 {viewerjumpto "Description" "scpc##description"}{...}
 {viewerjumpto "Options" "scpc##options"}{...}
@@ -28,6 +28,7 @@
 {synopt :{opt avc(#)}}worst-case average pairwise correlation in {cmd:(0, 1)}; default is {cmd:0.03}{p_end}
 {synopt :{opt cvs}}compute and display critical values at the 68%, 90%, 95%, and 99% levels{p_end}
 {synopt :{opt unc:ond}}report unconditional (asymptotic normal / minimax) critical values rather than conditional SCPC critical values{p_end}
+{synopt :{opt wbe:nchmark(string)}}conditional error benchmark for weighted {cmd:regress} ({cmd:aweight}/{cmd:pweight}): {cmd:both} (default), {cmd:raw}, or {cmd:precision}{p_end}
 {synopt :{opt lat:long}}treat {cmd:s_1} as latitude and {cmd:s_2} as longitude (degrees) using great-circle arc distances (meters){p_end}
 {synopt :{opt cl:uster(varname)}}group observations into spatial sites indexed by {it:varname}{p_end}
 
@@ -54,7 +55,7 @@
 
 {pstd}
 {cmd:scpc} is a postestimation command implementing the Spatial Correlation Principal Components (SCPC) method of {help scpc##mw2022:Müller and Watson (2022)} and {help scpc##mw2023:Müller and Watson (2023)}.
-It takes the immediately preceding unweighted {cmd:regress}, one-way {cmd:areg} (with {cmd:uncond}), or ordinary {cmd:ivregress 2sls} fit in memory, reads spatial coordinates from consecutive numeric variables {cmd:s_1}, {cmd:s_2}, ..., and reports SCPC standard errors, t-statistics, p-values, and confidence intervals while preserving the caller's regression results in {cmd:e(b)}, {cmd:e(V)}, and {cmd:e(sample)}.
+It takes the immediately preceding {cmd:regress} (unweighted or weighted with {cmd:aweight}/{cmd:pweight}), unweighted one-way {cmd:areg} (with {cmd:uncond}), or unweighted ordinary {cmd:ivregress 2sls} fit in memory, reads spatial coordinates from consecutive numeric variables {cmd:s_1}, {cmd:s_2}, ..., and reports SCPC standard errors, t-statistics, p-values, and confidence intervals while preserving the caller's regression results in {cmd:e(b)}, {cmd:e(V)}, and {cmd:e(sample)}.
 
 {pstd}
 {bf:Conditional 2SLS qualification:} For {cmd:ivregress 2sls}, valid t-test and confidence interval coverage relies on strong first-stage identification. Under weak instruments, use Anderson-Rubin inference on reduced-form projections. Under endogeneity, the finite-sample conditional Gaussian argument is heuristic, although SCPC takes the maximum over unconditional and conditional critical values.
@@ -76,6 +77,9 @@ It takes the immediately preceding unweighted {cmd:regress}, one-way {cmd:areg} 
 
 {phang}
 {opt uncond} uses unconditional rather than regressor-conditioned critical values (required after {cmd:areg}).{p_end}
+
+{phang}
+{opt wbenchmark(string)} selects the conditional signed-direction error benchmark (inheriting the Müller–Watson signed site-direction model rather than unsigned spatial errors) for weighted {cmd:regress} ({cmd:aweight} or {cmd:pweight} using a single materialized numeric weight variable whose values remain unchanged): {cmd:both} (default conservative envelope over raw and precision benchmarks), {cmd:raw}, or {cmd:precision}.{p_end}
 
 {phang}
 {opt latlong} interprets {cmd:s_1} as latitude and {cmd:s_2} as longitude in degrees and uses great-circle arc distances in meters.{p_end}
@@ -142,11 +146,12 @@ It takes the immediately preceding unweighted {cmd:regress}, one-way {cmd:areg} 
 {synopt:{cmd:e(seed)}, {cmd:e(landmarks)}, {cmd:e(landmark_samples)}}Nyström settings (stored when {cmd:method(nystrom)} is used){p_end}
 
 {p2col 5 24 28 2: Macros}{p_end}
-{synopt:{cmd:e(inference)}}{cmd:conditional_ols}, {cmd:conditional_2sls}, or {cmd:unconditional}{p_end}
+{synopt:{cmd:e(inference)}}{cmd:conditional_ols}, {cmd:conditional_wls}, {cmd:conditional_2sls}, or {cmd:unconditional}{p_end}
+{synopt:{cmd:e(weight_benchmark)}}{cmd:both}, {cmd:raw}, or {cmd:precision} for {cmd:conditional_wls}; empty otherwise{p_end}
 {synopt:{cmd:e(method)}}{cmd:exact} or {cmd:nystrom}{p_end}
 {synopt:{cmd:e(backend)}}{cmd:rust}{p_end}
-{synopt:{cmd:e(specification)}}native specification version ({cmd:0.6.0}){p_end}
-{synopt:{cmd:e(profile_id)}, {cmd:e(rng_id)}}0.6.0 numerical profile and RNG identifier{p_end}
+{synopt:{cmd:e(specification)}}native specification version ({cmd:0.8.0}){p_end}
+{synopt:{cmd:e(profile_id)}, {cmd:e(rng_id)}}0.8.0 numerical profile and RNG identifier{p_end}
 {synopt:{cmd:e(provider)}}linear algebra provider reported by the Rust core{p_end}
 {synopt:{cmd:e(calibration_status)}}decay calibration status label{p_end}
 {synopt:{cmd:e(calibration_criterion)}}stopping criterion of the decay solver{p_end}

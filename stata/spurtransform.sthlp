@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.6.0  24nov2026}{...}
+{* *! version 0.8.0  11dec2026}{...}
 {viewerjumpto "Syntax" "spurtransform##syntax"}{...}
 {viewerjumpto "Description" "spurtransform##description"}{...}
 {viewerjumpto "Options" "spurtransform##options"}{...}
@@ -72,7 +72,7 @@
 {synopt:{cmd:r(outputs)}}list of created output variable names{p_end}
 {synopt:{cmd:r(transformation)}}transformation applied ({cmd:lbmgls}, {cmd:nn}, {cmd:iso}, or {cmd:cluster}){p_end}
 {synopt:{cmd:r(distance_units)}}{cmd:meters} or {cmd:coordinate units} (for coordinate-based transforms){p_end}
-{synopt:{cmd:r(backend)}, {cmd:r(specification)}, {cmd:r(profile_id)}, {cmd:r(rng_id)}, {cmd:r(provider)}}Rust runtime and 0.6.0 metadata{p_end}
+{synopt:{cmd:r(backend)}, {cmd:r(specification)}, {cmd:r(profile_id)}, {cmd:r(rng_id)}, {cmd:r(provider)}}Rust runtime and 0.8.0 metadata{p_end}
 {p2colreset}{...}
 
 

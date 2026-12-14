@@ -28,9 +28,9 @@ program _spatial_spur, rclass
                 exit 199
             }
         }
-        capture plugin call _spatial_spur_plugin, require_spec 0.7.0
+        capture plugin call _spatial_spur_plugin, require_spec 0.8.0
         if _rc {
-            di as error "The installed spatial_spur.plugin does not match specification 0.7.0"
+            di as error "The installed spatial_spur.plugin does not match specification 0.8.0"
             exit 199
         }
         quietly plugin call _spatial_spur_plugin, result_metadata
