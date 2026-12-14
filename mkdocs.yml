@@ -1,7 +1,9 @@
-site_name: spatial-spur
+site_name: Spatial SPUR
+site_description: Install Spatial SPUR and run spatial correlation-robust inference and spatial unit root diagnostics in Python, R and Stata.
 site_url: https://spatial-spur.github.io/
-repo_url: https://github.com/spatial-spur/spatial-spur.github.io
-repo_name: spatial-spur/spatial-spur.github.io
+repo_url: https://github.com/spatial-spur/spatial-rust
+repo_name: spatial-spur/spatial-rust
+edit_uri: ""
 
 theme:
   name: material

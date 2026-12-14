@@ -1,5 +1,6 @@
 nav:
-  - index.md
+  - Home: index.md
+  - Install and use 0.9.0: spatial-spur.md
   - spur-skills
   - spuR
   - spur-python
