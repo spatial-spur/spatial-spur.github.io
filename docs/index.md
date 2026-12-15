@@ -1,5 +1,5 @@
 <div class="hero" markdown="1">
-<div class="eyebrow">Spatial SPUR · 0.9.0</div>
+<div class="eyebrow">Spatial SPUR · 0.9.1</div>
 
 # Spatial inference in Python, R and Stata
 
@@ -38,7 +38,7 @@ standard error from `scpc`.
 **New in 0.9.0** · Use [more regression packages](spatial-spur.md#supported-regressions)
 or [supply a custom fit](spatial-spur.md#another-regression-package)
 without re-estimating the model.
-[Release notes and downloads](https://github.com/spatial-spur/spatial-rust/releases/tag/v0.9.0)
+[Release notes and downloads](https://github.com/spatial-spur/spatial-rust/releases/tag/v0.9.1)
 
 ## Spatial unit roots
 

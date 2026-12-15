@@ -1,6 +1,6 @@
-# Spatial SPUR 0.9.0
+# Spatial SPUR 0.9.1
 
-[Python](#python) · [R](#r) · [Stata](#stata) · [Supported regressions](#supported-regressions) · [Downloads](https://github.com/spatial-spur/spatial-rust/releases/tag/v0.9.0)
+[Python](#python) · [R](#r) · [Stata](#stata) · [Supported regressions](#supported-regressions) · [Downloads](https://github.com/spatial-spur/spatial-rust/releases/tag/v0.9.1)
 
 Run a regression of absolute mobility (`am`) on the Black population share
 (`fracblack`) across US commuting zones. The example uses the
@@ -25,7 +25,7 @@ Use CPython 3.11 or newer. The wheel includes the native library and installs
 Statsmodels as a dependency.
 
 ```bash
-python -m pip install "spatial-spur==0.9.0" --extra-index-url https://spatial-spur.github.io/wheels/
+python -m pip install "spatial-spur==0.9.1" --extra-index-url https://spatial-spur.github.io/wheels/
 ```
 
 ```python
@@ -45,7 +45,7 @@ For the PyFixest or linearmodels adapters, install the extras you need.
 This command installs both. On Intel Macs, PyFixest requires Python 3.11–3.13.
 
 ```bash
-python -m pip install "spatial-spur[pyfixest,linearmodels]==0.9.0" --extra-index-url https://spatial-spur.github.io/wheels/
+python -m pip install "spatial-spur[pyfixest,linearmodels]==0.9.1" --extra-index-url https://spatial-spur.github.io/wheels/
 ```
 
 ## R
@@ -58,9 +58,9 @@ install.packages("spatialSpur", repos = c(
 ))
 ```
 
-If 0.9.0 is unavailable for your platform, download the
-[source archive](https://github.com/spatial-spur/spatial-rust/releases/download/v0.9.0/spatialSpur_0.9.0.tar.gz)
-and run `R CMD INSTALL spatialSpur_0.9.0.tar.gz` in a terminal from the
+If 0.9.1 is unavailable for your platform, download the
+[source archive](https://github.com/spatial-spur/spatial-rust/releases/download/v0.9.1/spatialSpur_0.9.1.tar.gz)
+and run `R CMD INSTALL spatialSpur_0.9.1.tar.gz` in a terminal from the
 download directory. Compiling from source requires Cargo, Rust 1.93 or
 newer and R's build tools.
 
@@ -91,7 +91,7 @@ Run the following block together. The `latlong` option expects latitude
 in `s_1` and longitude in `s_2`.
 
 ```stata
-local base "https://raw.githubusercontent.com/spatial-spur/spatial-rust/v0.9.0"
+local base "https://raw.githubusercontent.com/spatial-spur/spatial-rust/v0.9.1"
 import delimited "`base'/python/spatial_spur/data/chetty.csv", varnames(1) asdouble
 drop if inlist(state, "AK", "HI") | missing(am, fracblack, lat, lon)
 generate double s_1 = lat
@@ -162,7 +162,7 @@ scpc, latlong
   outcome level, use `outcome_scale` to supply the maximum absolute outcome
   on the fitted sample.
 
-See the [fitted-model specification](https://github.com/spatial-spur/spatial-rust/tree/v0.9.0/spec/0.9.0)
+See the [fitted-model specification](https://github.com/spatial-spur/spatial-rust/tree/v0.9.1/spec/0.9.0)
 for the complete requirements.
 
 ## Analytic weights
